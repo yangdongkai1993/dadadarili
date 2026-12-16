@@ -1,0 +1,290 @@
+.widget-root {
+  height: 100%;
+  padding: 6px;
+  overflow: hidden;
+}
+
+.widget-card {
+  --text: #16203a;
+  --text-secondary: #58627a;
+  --text-tertiary: #8b94a6;
+  --accent: #2f6bff;
+  --accent-soft: rgba(47, 107, 255, 0.14);
+  --bg-hover: rgba(47, 107, 255, 0.08);
+  --bg-panel: #ffffff;
+  --border: rgba(15, 23, 42, 0.08);
+  --danger-soft: rgba(229, 72, 77, 0.1);
+  --green-soft: rgba(18, 161, 80, 0.12);
+
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--widget-bg, #eef4ff);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  .widget-card {
+    --text: #eef1f8;
+    --text-secondary: #a7b0c2;
+    --text-tertiary: #7a8395;
+    --accent: #7ba4ff;
+    --accent-soft: rgba(92, 141, 255, 0.2);
+    --bg-hover: rgba(92, 141, 255, 0.16);
+    --bg-panel: #262b37;
+    --border: rgba(255, 255, 255, 0.1);
+    --danger-soft: rgba(255, 107, 111, 0.16);
+    --green-soft: rgba(52, 199, 123, 0.16);
+  }
+}
+
+/* 根据用户选择的背景颜色明暗自动匹配文字配色 */
+.widget-card[data-tone='light'] {
+  --text: #16203a;
+  --text-secondary: #58627a;
+  --text-tertiary: #8b94a6;
+  --accent: #2f6bff;
+  --accent-soft: rgba(47, 107, 255, 0.14);
+  --bg-hover: rgba(47, 107, 255, 0.08);
+  --bg-panel: #ffffff;
+  --border: rgba(15, 23, 42, 0.1);
+  --danger-soft: rgba(229, 72, 77, 0.1);
+  --green-soft: rgba(18, 161, 80, 0.12);
+}
+
+.widget-card[data-tone='dark'] {
+  --text: #eef1f8;
+  --text-secondary: #a7b0c2;
+  --text-tertiary: #7a8395;
+  --accent: #7ba4ff;
+  --accent-soft: rgba(92, 141, 255, 0.2);
+  --bg-hover: rgba(92, 141, 255, 0.16);
+  --bg-panel: #262b37;
+  --border: rgba(255, 255, 255, 0.14);
+  --danger-soft: rgba(255, 107, 111, 0.16);
+  --green-soft: rgba(52, 199, 123, 0.16);
+}
+
+.widget-loading {
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.widget-header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+}
+
+.widget-header.drag {
+  -webkit-app-region: drag;
+  cursor: grab;
+}
+
+.widget-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.widget-clock {
+  font-family: var(--font-num);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.widget-date {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.widget-lunar {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.widget-nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+
+.widget-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.widget-today-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  transition: filter 0.15s;
+}
+
+.widget-today-btn:hover {
+  filter: brightness(1.05);
+}
+
+.widget-nav .nav-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 17px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+}
+
+.widget-nav .nav-btn:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+
+.widget-month {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+
+.widget-month:hover {
+  background: var(--bg-hover);
+}
+
+.widget-grid-wrap {
+  flex: 1;
+  min-height: 0;
+}
+
+.widget-footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.widget-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.widget-selected-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.widget-summary-text {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.widget-actions button {
+  flex: 1;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--accent-soft);
+  transition: background 0.15s, color 0.15s;
+}
+
+.widget-actions button:hover {
+  color: var(--accent);
+  filter: brightness(1.04);
+}
+
+.widget-actions button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.widget-card[data-locked='true'] .widget-actions {
+  opacity: 0.55;
+}
+
+/* ---------- 挂件里的紧凑月历 ---------- */
+.month-grid.variant-widget .month-grid-head {
+  gap: 2px;
+  padding-bottom: 4px;
+}
+
+.month-grid.variant-widget .weekday-head {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.month-grid.variant-widget .month-grid-body {
+  gap: 2px;
+}
+
+.month-grid.variant-widget .day-cell {
+  padding: 3px 4px;
+  border-radius: 8px;
+}
+
+.month-grid.variant-widget .day-cell:hover {
+  background: var(--bg-hover);
+}
+
+.month-grid.variant-widget .day-cell.today {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.month-grid.variant-widget .day-cell.selected {
+  background: linear-gradient(135deg, #3f7dff, #2b5cf0);
+  box-shadow: 0 4px 10px rgba(47, 107, 255, 0.3);
+}
+
+.month-grid.variant-widget .solar-day {
+  font-size: 14px;
+}
+
+.month-grid.variant-widget .cell-label {
+  font-size: 9.5px;
+  line-height: 1.2;
+}
+
+.month-grid.variant-widget .holiday-badge {
+  width: 12px;
+  height: 12px;
+  font-size: 8px;
+  border-radius: 4px;
+}

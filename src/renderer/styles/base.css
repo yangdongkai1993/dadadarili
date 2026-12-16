@@ -1,0 +1,122 @@
+:root {
+  color-scheme: light dark;
+  --font-sans: 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI Variable Text', 'Segoe UI', system-ui,
+    sans-serif;
+  --font-num: 'Segoe UI Variable Display', 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  --bg: #edf1f8;
+  --bg-panel: #ffffff;
+  --bg-soft: #f2f5fb;
+  --bg-hover: rgba(47, 107, 255, 0.08);
+  --border: rgba(15, 23, 42, 0.08);
+  --text: #1a2233;
+  --text-secondary: #5b6577;
+  --text-tertiary: #8b94a6;
+  --accent: #2f6bff;
+  --accent-soft: rgba(47, 107, 255, 0.12);
+  --accent-strong: #1f55e0;
+  --danger: #e5484d;
+  --danger-soft: rgba(229, 72, 77, 0.1);
+  --green: #12a150;
+  --green-soft: rgba(18, 161, 80, 0.12);
+  --gold: #d97706;
+  --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151821;
+    --bg-panel: #1e222c;
+    --bg-soft: #262b37;
+    --bg-hover: rgba(92, 141, 255, 0.14);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #e8ecf4;
+    --text-secondary: #a5aebf;
+    --text-tertiary: #7a8395;
+    --accent: #5c8dff;
+    --accent-soft: rgba(92, 141, 255, 0.16);
+    --accent-strong: #7ba4ff;
+    --danger: #ff6b6f;
+    --danger-soft: rgba(255, 107, 111, 0.14);
+    --green: #34c77b;
+    --green-soft: rgba(52, 199, 123, 0.14);
+    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 140, 160, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drag {
+  -webkit-app-region: drag;
+}
+
+button,
+input,
+textarea,
+select,
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.main-loading {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  background: var(--bg);
+}

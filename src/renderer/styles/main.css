@@ -1,0 +1,558 @@
+.main-root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(47, 107, 255, 0.14), transparent 60%),
+    var(--bg);
+}
+
+/* ---------- 自定义标题栏 ---------- */
+.titlebar {
+  height: 50px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 14px;
+  -webkit-app-region: drag;
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+
+.titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #4f8bff, #7c5cff);
+  box-shadow: 0 4px 10px rgba(79, 139, 255, 0.35);
+  flex: none;
+}
+
+.app-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.titlebar-today {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.sync-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: background 0.15s;
+  -webkit-app-region: no-drag;
+}
+
+.sync-chip:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sync-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: #9aa3b2;
+}
+
+.sync-dot.ok {
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+
+.sync-dot.syncing {
+  background: var(--gold);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.sync-dot.err {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.title-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  -webkit-app-region: no-drag;
+  transition: background 0.15s, color 0.15s;
+}
+
+.title-icon-btn:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.title-icon-btn.close:hover {
+  background: #e5484d;
+  color: #fff;
+}
+
+/* ---------- 主体布局 ---------- */
+.main-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.calendar-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 8px;
+}
+
+.toolbar-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-secondary);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.nav-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
+}
+
+.month-title {
+  font-family: var(--font-num);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-right: 2px;
+}
+
+.today-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  transition: filter 0.15s;
+}
+
+.today-btn:hover {
+  filter: brightness(1.05);
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.toolbar-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.calendar-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 16px 16px;
+}
+
+/* ---------- 月历网格（主窗） ---------- */
+.month-grid {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.month-grid-head {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 0 8px;
+}
+
+.weekday-head {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  letter-spacing: 1px;
+}
+
+.weekday-head.weekend {
+  color: #e06b63;
+}
+
+.month-grid-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 7px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--grid-line, transparent);
+  background: transparent;
+  text-align: left;
+  overflow: hidden;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.day-cell:hover {
+  background: var(--bg-hover);
+}
+
+.day-cell.out-month {
+  opacity: 0.36;
+}
+
+.day-cell.today {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.day-cell.today .solar-day {
+  color: var(--accent);
+}
+
+.day-cell.selected {
+  background: linear-gradient(135deg, #3f7dff, #2b5cf0);
+  border-color: transparent;
+  box-shadow: 0 8px 18px rgba(47, 107, 255, 0.32);
+}
+
+.day-cell.selected .solar-day,
+.day-cell.selected .cell-label {
+  color: #fff;
+}
+
+.day-cell.selected .holiday-badge.rest {
+  background: rgba(255, 255, 255, 0.92);
+  color: #d9483b;
+}
+
+.day-cell.selected .holiday-badge.work {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.day-cell-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.solar-day {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-label {
+  display: block;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cell-label.is-festival {
+  color: #d9483b;
+  font-weight: 600;
+}
+
+.cell-label.is-jieqi {
+  color: #0f9d76;
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cell-label.is-festival {
+    color: #ff8a80;
+  }
+  .cell-label.is-jieqi {
+    color: #4ade80;
+  }
+}
+
+.holiday-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+}
+
+.holiday-badge.rest {
+  color: #d9483b;
+  background: var(--danger-soft);
+}
+
+.holiday-badge.work {
+  color: var(--text-secondary);
+  background: rgba(107, 114, 128, 0.16);
+}
+/* ---------- 右侧黄历详情 ---------- */
+.day-detail {
+  width: 336px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 18px 14px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--bg-panel) 82%, transparent);
+  border-left: 1px solid var(--border);
+}
+
+.detail-solar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-day {
+  font-family: var(--font-num);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-ym {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.detail-lunar {
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.today-chip {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  align-self: flex-start;
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--bg-soft);
+  color: var(--text-secondary);
+}
+
+.tag-festival,
+.tag-rest {
+  color: #d9483b;
+  background: var(--danger-soft);
+}
+
+.tag-jieqi {
+  color: #0f9d76;
+  background: var(--green-soft);
+}
+
+.tag-work {
+  color: var(--text-secondary);
+  background: rgba(107, 114, 128, 0.16);
+}
+
+.detail-yiji {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.yiji-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.yiji-badge {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.yiji-badge.yi {
+  background: var(--green);
+}
+
+.yiji-badge.ji {
+  background: var(--danger);
+}
+
+.yiji-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 1px;
+}
+
+.yiji-item {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.yiji-empty {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  padding-top: 3px;
+}
+
+.detail-almanac h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  letter-spacing: 1px;
+}
+
+.detail-almanac dl {
+  margin: 0;
+}
+
+.detail-almanac dl > div {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.detail-almanac dt {
+  width: 66px;
+  flex: none;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.detail-almanac dd {
+  margin: 0;
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.detail-footnote {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+

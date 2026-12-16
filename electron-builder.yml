@@ -1,0 +1,46 @@
+appId: com.dadadacalendar.app
+productName: 哒哒哒日历
+copyright: Copyright © 2026 哒哒哒日历
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**/*
+  - package.json
+  - '!node_modules/**/*'
+extraResources:
+  - from: resources
+    to: resources
+  - from: scripts/clock-rect.ps1
+    to: scripts/clock-rect.ps1
+  - from: scripts/set-time.ps1
+    to: scripts/set-time.ps1
+  - from: native/bin/rili_inject.exe
+    to: native/rili_inject.exe
+  - from: native/bin/rili_hook_x64.dll
+    to: native/rili_hook_x64.dll
+win:
+  icon: build/icon.ico
+  executableName: dadadaCalendar
+  artifactName: dadadaCalendar-${version}-${arch}.${ext}
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 哒哒哒日历
+  artifactName: dadadaCalendar-${version}-Setup.${ext}
+  uninstallDisplayName: 哒哒哒日历
+portable:
+  artifactName: dadadaCalendar-${version}-Portable.${ext}
+npmRebuild: false
+electronLanguages:
+  - zh-CN

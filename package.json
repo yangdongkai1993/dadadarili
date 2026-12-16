@@ -1,0 +1,35 @@
+{
+  "name": "dadada-calendar",
+  "version": "0.1.0",
+  "description": "哒哒哒日历（Windows 11 桌面日历）",
+  "main": "./out/main/index.js",
+  "author": "81561868@qq.com",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "build:winutil": "%SystemRoot%\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe /nologo /optimize+ /target:exe /out:resources\\winutil.exe tools\\winutil.cs",
+    "build:native": "native\\build.bat",
+    "build:win": "npm run build && electron-builder --win",
+    "build:dir": "npm run build && electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "lunar-javascript": "^1.7.9",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^7.3.8"
+  }
+}
