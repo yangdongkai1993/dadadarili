@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import DayDetail from './DayDetail'
 import { useHolidayData, useNowTick, useTimeState } from '../hooks/useAppData'
 import { getDayInfo } from '../utils/lunar'
 import { dateKey, getBeijingParts, parseDateKey } from '../utils/time'
 
 export default function DetailApp(): JSX.Element {
-  const [dateStr, setDateStr] = useState('')
+  const [dateStr, setDateStr] = useState(() => window.api.initialDetailDate || '')
   const { timeState } = useTimeState()
   // 订阅节假日调休更新，更新后详情卡片自动刷新
   useHolidayData()
@@ -13,18 +13,25 @@ export default function DetailApp(): JSX.Element {
 
   useEffect(() => {
     let mounted = true
-    window.api
-      .getDetailDate()
-      .then((value) => {
-        if (mounted) setDateStr(value)
-      })
-      .catch(() => undefined)
+    if (!window.api.initialDetailDate) {
+      window.api
+        .getDetailDate()
+        .then((value) => {
+          if (mounted) setDateStr(value)
+        })
+        .catch(() => undefined)
+    }
     const off = window.api.onDetailDate((value) => setDateStr(value))
     return () => {
       mounted = false
       off()
     }
   }, [])
+
+  // 内容完成首次渲染后通知主进程显示窗口，避免先出现空白再填充
+  useLayoutEffect(() => {
+    if (dateStr) window.api.notifyReady()
+  }, [dateStr])
 
   const parts = getBeijingParts(tick + timeState.offsetMs)
   const todayKey = dateKey(parts.y, parts.m, parts.d)

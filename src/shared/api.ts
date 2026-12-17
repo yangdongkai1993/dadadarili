@@ -15,6 +15,13 @@ export interface AppApi {
   isSettingsView: boolean
   isDetailView: boolean
 
+  /** 窗口创建时同步注入的初始数据，避免首帧空白 */
+  initialSettings: AppSettings | null
+  initialTimeState: TimeSyncState | null
+  initialDetailDate: string
+  /** 渲染进程首帧内容就绪后通知主进程显示窗口 */
+  notifyReady(): void
+
   getSettings(): Promise<AppSettings>
   patchSettings(patch: SettingsPatch): Promise<AppSettings>
   onSettingsChanged(cb: (settings: AppSettings) => void): () => void

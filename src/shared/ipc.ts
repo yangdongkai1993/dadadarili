@@ -1,11 +1,14 @@
 export const IPC = {
   settingsGet: 'settings:get',
+  settingsGetSync: 'settings:get-sync',
   settingsPatch: 'settings:patch',
   settingsChanged: 'settings:changed',
   timeGetState: 'time:get-state',
+  timeGetStateSync: 'time:get-state-sync',
   timeSyncNow: 'time:sync-now',
   timeSyncSystem: 'time:sync-system',
   timeStateChanged: 'time:state-changed',
+  uiReady: 'ui:ready',
   taskbarGetState: 'taskbar:get-state',
   taskbarStateChanged: 'taskbar:state-changed',
   holidayGetData: 'holiday:get-data',
@@ -24,5 +27,6 @@ export const IPC = {
   detailShow: 'detail:show',
   detailHide: 'detail:hide',
   detailGetDate: 'detail:get-date',
+  detailGetDateSync: 'detail:get-date-sync',
   detailDateChanged: 'detail:date-changed'
 } as const

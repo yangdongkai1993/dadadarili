@@ -32,15 +32,19 @@ export function useNowTick(intervalMs = 500): number {
 }
 
 export function useSettings(): [AppSettings | null, (patch: SettingsPatch) => Promise<void>] {
-  const [settings, setSettings] = useState<AppSettings | null>(null)
+  const [settings, setSettings] = useState<AppSettings | null>(
+    () => window.api.initialSettings ?? null
+  )
   useEffect(() => {
     let mounted = true
-    window.api
-      .getSettings()
-      .then((value) => {
-        if (mounted) setSettings(value)
-      })
-      .catch(() => undefined)
+    if (!window.api.initialSettings) {
+      window.api
+        .getSettings()
+        .then((value) => {
+          if (mounted) setSettings(value)
+        })
+        .catch(() => undefined)
+    }
     const off = window.api.onSettingsChanged((value) => setSettings(value))
     return () => {
       mounted = false
@@ -58,15 +62,19 @@ export function useTimeState(): {
   syncNow: () => Promise<void>
   syncSystemNow: () => Promise<void>
 } {
-  const [timeState, setTimeState] = useState<TimeSyncState>(INITIAL_TIME_STATE)
+  const [timeState, setTimeState] = useState<TimeSyncState>(
+    () => window.api.initialTimeState ?? INITIAL_TIME_STATE
+  )
   useEffect(() => {
     let mounted = true
-    window.api
-      .getTimeState()
-      .then((value) => {
-        if (mounted) setTimeState(value)
-      })
-      .catch(() => undefined)
+    if (!window.api.initialTimeState) {
+      window.api
+        .getTimeState()
+        .then((value) => {
+          if (mounted) setTimeState(value)
+        })
+        .catch(() => undefined)
+    }
     const off = window.api.onTimeState((value) => setTimeState(value))
     return () => {
       mounted = false

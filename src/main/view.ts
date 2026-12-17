@@ -16,9 +16,17 @@ export function rendererUrl(view: ViewName): string | null {
 
 export function loadView(win: BrowserWindow, view: ViewName): void {
   const url = rendererUrl(view)
+  win.webContents.on('did-fail-load', (_event, code, description, validatedUrl) => {
+    console.warn(`[view] 页面加载失败 view=${view} code=${code} desc=${description} url=${validatedUrl}`)
+  })
   if (url) {
-    void win.loadURL(url)
+    win.loadURL(url).catch((err) => {
+      console.warn(`[view] loadURL 失败 view=${view}`, err)
+    })
   } else {
-    void win.loadFile(join(__dirname, '../renderer/index.html'), { query: { view } })
+    const file = join(__dirname, '../renderer/index.html')
+    win.loadFile(file, { query: { view } }).catch((err) => {
+      console.warn(`[view] loadFile 失败 view=${view} file=${file}`, err)
+    })
   }
 }

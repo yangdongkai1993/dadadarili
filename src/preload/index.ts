@@ -39,6 +39,32 @@ const api: AppApi = {
   isSettingsView: view === 'settings',
   isDetailView: view === 'detail',
 
+  initialSettings: (() => {
+    if (view !== 'widget' && view !== 'settings') return null
+    try {
+      return (ipcRenderer.sendSync(IPC.settingsGetSync) as AppSettings | null) ?? null
+    } catch {
+      return null
+    }
+  })(),
+  initialTimeState: (() => {
+    if (view === 'taskbar') return null
+    try {
+      return (ipcRenderer.sendSync(IPC.timeGetStateSync) as TimeSyncState | null) ?? null
+    } catch {
+      return null
+    }
+  })(),
+  initialDetailDate: (() => {
+    if (view !== 'detail') return ''
+    try {
+      return (ipcRenderer.sendSync(IPC.detailGetDateSync) as string) ?? ''
+    } catch {
+      return ''
+    }
+  })(),
+  notifyReady: () => ipcRenderer.send(IPC.uiReady),
+
   getSettings: () => ipcRenderer.invoke(IPC.settingsGet) as Promise<AppSettings>,
   patchSettings: (patch: SettingsPatch) =>
     ipcRenderer.invoke(IPC.settingsPatch, patch) as Promise<AppSettings>,

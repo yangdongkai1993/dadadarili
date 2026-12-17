@@ -339,5 +339,16 @@ export function stopTaskbar(): void {
   destroyWindows()
 }
 
+/** 休眠/锁屏恢复后重建透明点击层与时钟定位脚本，避免点击层失效导致无法点击任务栏时钟 */
+export function restartTaskbarOverlay(): void {
+  if (!enabled || quitting) return
+  clearHideTimer()
+  destroyWindows()
+  lastMessage = null
+  stopHelper()
+  startRaiseTimer()
+  startHelper()
+}
+
 
 

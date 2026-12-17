@@ -1,4 +1,4 @@
-import { BrowserWindow, screen } from 'electron'
+import { BrowserWindow, screen, type WebContents } from 'electron'
 import { IPC } from '@shared/ipc'
 import { WIDGET_PRESETS } from '@shared/defaults'
 import type { AppSettings, Rect, WidgetSizePreset } from '@shared/types'
@@ -15,6 +15,11 @@ let boundsTimer: NodeJS.Timeout | null = null
 let widgetBoundsHandler: ((bounds: Rect) => void) | null = null
 let widgetAutoHideHandler: (() => void) | null = null
 let detailDate = ''
+let detailReady = false
+let detailPendingShow = false
+let detailRevealTimer: NodeJS.Timeout | null = null
+let settingsReady = false
+let settingsPendingShow = false
 
 const DETAIL_WIDTH = 344
 const DETAIL_HEIGHT = 620
@@ -250,8 +255,55 @@ export function getWidgetBounds(): Rect | null {
 
 // ---------------- 日期详情弹出卡片（挂件左侧） ----------------
 
+function clearDetailRevealTimer(): void {
+  if (detailRevealTimer) {
+    clearTimeout(detailRevealTimer)
+    detailRevealTimer = null
+  }
+}
+
+function applyDetailLayer(): void {
+  if (!detailWin || detailWin.isDestroyed()) return
+  // 与挂件保持同一置顶层，避免被其他桌面窗口遮盖
+  if (widgetPinned) detailWin.setAlwaysOnTop(true, 'screen-saver')
+  else detailWin.setAlwaysOnTop(false)
+  detailWin.moveTop()
+}
+
+function revealDetailWindow(): void {
+  clearDetailRevealTimer()
+  detailPendingShow = false
+  if (!detailWin || detailWin.isDestroyed()) return
+  positionDetailWindow()
+  if (!detailWin.isVisible()) detailWin.showInactive()
+  // 必须在窗口显示之后再设置置顶，Windows 下对隐藏窗口设置可能不生效
+  applyDetailLayer()
+}
+
+/** 渲染进程内容首帧就绪后调用，控制详情/设置窗口显示时机，避免先出现空白窗口 */
+export function handleRendererReady(sender: WebContents): void {
+  if (detailWin && !detailWin.isDestroyed() && detailWin.webContents.id === sender.id) {
+    detailReady = true
+    if (detailPendingShow) {
+      detailWin.webContents.send(IPC.detailDateChanged, detailDate)
+      revealDetailWindow()
+    }
+  }
+  if (settingsWin && !settingsWin.isDestroyed() && settingsWin.webContents.id === sender.id) {
+    settingsReady = true
+    if (settingsPendingShow) {
+      settingsPendingShow = false
+      settingsWin.show()
+      settingsWin.focus()
+    }
+  }
+}
+
 function ensureDetailWindow(): BrowserWindow {
   if (detailWin && !detailWin.isDestroyed()) return detailWin
+  detailReady = false
+  detailPendingShow = false
+  clearDetailRevealTimer()
   detailWin = new BrowserWindow({
     width: DETAIL_WIDTH,
     height: DETAIL_HEIGHT,
@@ -284,6 +336,9 @@ function ensureDetailWindow(): BrowserWindow {
   detailWin.on('blur', () => requestAutoHide())
   detailWin.on('closed', () => {
     detailWin = null
+    detailReady = false
+    detailPendingShow = false
+    clearDetailRevealTimer()
   })
   return detailWin
 }
@@ -316,33 +371,41 @@ export function showDayDetail(dateKey: string): void {
     existing.hide()
     return
   }
+  const prevDate = detailDate
   detailDate = dateKey
   const widget = widgetWin && !widgetWin.isDestroyed() ? widgetWin : null
   if (!widget || !widget.isVisible()) return
-  const detail = ensureDetailWindow()
-  const applyLayer = (): void => {
-    if (!detailWin || detailWin.isDestroyed()) return
-    // 与挂件保持同一置顶层，避免被其他桌面窗口遮盖
-    if (widgetPinned) detailWin.setAlwaysOnTop(true, 'screen-saver')
-    else detailWin.setAlwaysOnTop(false)
-    detailWin.moveTop()
+  ensureDetailWindow()
+  const detail = detailWin && !detailWin.isDestroyed() ? detailWin : null
+  if (!detail) return
+
+  if (!detailReady) {
+    // 首次创建窗口：等渲染进程内容渲染完成后由 handleRendererReady 显示
+    detailPendingShow = true
+    return
   }
-  const reveal = (): void => {
-    if (!detailWin || detailWin.isDestroyed()) return
-    detailWin.webContents.send(IPC.detailDateChanged, detailDate)
-    positionDetailWindow()
-    if (!detailWin.isVisible()) detailWin.showInactive()
-    // 必须在窗口显示之后再设置置顶，Windows 下对隐藏窗口设置可能不生效
-    applyLayer()
+  if (detail.isVisible()) {
+    detail.webContents.send(IPC.detailDateChanged, detailDate)
+    revealDetailWindow()
+    return
   }
-  if (detail.webContents.isLoadingMainFrame()) {
-    detail.webContents.once('did-finish-load', reveal)
-  } else {
-    reveal()
+  if (prevDate === dateKey) {
+    revealDetailWindow()
+    return
   }
+  // 隐藏状态下切换到新日期：等渲染进程按新日期完成一次渲染后再显示，同时设置兜底定时器
+  detail.webContents.send(IPC.detailDateChanged, detailDate)
+  detailPendingShow = true
+  clearDetailRevealTimer()
+  detailRevealTimer = setTimeout(() => {
+    detailRevealTimer = null
+    if (detailPendingShow) revealDetailWindow()
+  }, 150)
 }
 
 export function hideDayDetail(): void {
+  detailPendingShow = false
+  clearDetailRevealTimer()
   const detail = detailWin && !detailWin.isDestroyed() ? detailWin : null
   if (detail && detail.isVisible()) detail.hide()
 }
@@ -355,6 +418,8 @@ export function getDetailDate(): string {
 
 function ensureSettingsWindow(): BrowserWindow {
   if (settingsWin && !settingsWin.isDestroyed()) return settingsWin
+  settingsReady = false
+  settingsPendingShow = false
   settingsWin = new BrowserWindow({
     width: 500,
     height: 760,
@@ -372,9 +437,6 @@ function ensureSettingsWindow(): BrowserWindow {
     }
   })
   loadView(settingsWin, 'settings')
-  settingsWin.once('ready-to-show', () => {
-    settingsWin?.show()
-  })
   settingsWin.on('blur', () => requestAutoHide())
   settingsWin.on('close', (event) => {
     if (!quitting) {
@@ -384,6 +446,8 @@ function ensureSettingsWindow(): BrowserWindow {
   })
   settingsWin.on('closed', () => {
     settingsWin = null
+    settingsReady = false
+    settingsPendingShow = false
   })
   return settingsWin
 }
@@ -391,11 +455,17 @@ function ensureSettingsWindow(): BrowserWindow {
 export function showSettingsWindow(): void {
   const win = ensureSettingsWindow()
   if (win.isMinimized()) win.restore()
-  win.show()
-  win.focus()
+  if (settingsReady) {
+    win.show()
+    win.focus()
+  } else {
+    // 等渲染进程设置内容首帧渲染完成后由 handleRendererReady 显示
+    settingsPendingShow = true
+  }
 }
 
 export function hideSettingsWindow(): void {
+  settingsPendingShow = false
   const win = settingsWin && !settingsWin.isDestroyed() ? settingsWin : null
   if (win) win.hide()
 }
@@ -405,6 +475,11 @@ export function destroyWindows(): void {
     clearTimeout(boundsTimer)
     boundsTimer = null
   }
+  clearDetailRevealTimer()
+  detailReady = false
+  detailPendingShow = false
+  settingsReady = false
+  settingsPendingShow = false
   for (const win of [detailWin, widgetWin, settingsWin]) {
     if (win && !win.isDestroyed()) win.destroy()
   }

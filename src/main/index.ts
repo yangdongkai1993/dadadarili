@@ -1,4 +1,4 @@
-import { app, BrowserWindow, desktopCapturer, ipcMain, screen } from 'electron'
+import { app, BrowserWindow, desktopCapturer, ipcMain, powerMonitor, screen } from 'electron'
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -21,6 +21,7 @@ import {
   getOverlayWindow,
   getTaskbarState,
   onTaskbarState,
+  restartTaskbarOverlay,
   setTaskbarEnabled,
   stopTaskbar
 } from './taskbar'
@@ -32,6 +33,7 @@ import {
   getDetailDate,
   getMainWindow,
   getWidgetWindow,
+  handleRendererReady,
   hideDayDetail,
   hideSettingsWindow,
   setBoundsHandlers,
@@ -131,6 +133,18 @@ function popupTaskbarMenu(window: BrowserWindow | null): void {
 }
 
 function registerIpc(): void {
+  // 同步接口供 preload 在页面脚本执行前注入初始数据，避免首帧空白
+  ipcMain.on(IPC.settingsGetSync, (event) => {
+    event.returnValue = currentSettings
+  })
+  ipcMain.on(IPC.timeGetStateSync, (event) => {
+    event.returnValue = getTimeState()
+  })
+  ipcMain.on(IPC.detailGetDateSync, (event) => {
+    event.returnValue = getDetailDate()
+  })
+  ipcMain.on(IPC.uiReady, (event) => handleRendererReady(event.sender))
+
   ipcMain.handle(IPC.settingsGet, () => currentSettings)
   ipcMain.handle(IPC.settingsPatch, (_event, patch: SettingsPatch) => updateSettings(patch ?? {}))
   ipcMain.handle(IPC.timeGetState, () => getTimeState())
@@ -454,6 +468,15 @@ if (!gotSingleInstanceLock) {
     applySettings(currentSettings, null)
     configureTimeSync(currentSettings.timeSync)
     startTimeSync(currentSettings.timeSync)
+    // 休眠/锁屏恢复后重建任务栏点击层并刷新原生时钟，避免恢复后点击无响应
+    powerMonitor.on('resume', () => {
+      restartTaskbarOverlay()
+      refreshNativeClock()
+    })
+    powerMonitor.on('unlock-screen', () => {
+      restartTaskbarOverlay()
+      refreshNativeClock()
+    })
     if (process.env.RILI_SELFTEST === '1') startSelfTest()
   })
 
